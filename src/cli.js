@@ -48,9 +48,15 @@ function formatear(t) {
  * para poder probarla directamente.
  */
 export function ejecutar(args, { archivo, reloj } = {}) {
-  const gestor = new GestorTareas(new RepositorioJSON(archivo), reloj);
+  const repo = new RepositorioJSON(archivo);
+  const gestor = new GestorTareas(repo, reloj);
   const [comando, ...resto] = args;
   const { posicionales, opciones } = separarArgumentos(resto);
+  const resultado = ejecutarComando(gestor, comando, posicionales, opciones);
+  return repo.avisos.length ? { ...resultado, avisos: repo.avisos } : resultado;
+}
+
+function ejecutarComando(gestor, comando, posicionales, opciones) {
   try {
     switch (comando) {
       case 'agregar': {
@@ -94,7 +100,8 @@ export function ejecutar(args, { archivo, reloj } = {}) {
 // Punto de entrada solo cuando se ejecuta como programa (no al importarlo en pruebas).
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const archivo = resolve(process.env.TAREAS_ARCHIVO ?? 'data/tareas.json');
-  const { codigo, salida } = ejecutar(process.argv.slice(2), { archivo });
+  const { codigo, salida, avisos = [] } = ejecutar(process.argv.slice(2), { archivo });
+  for (const aviso of avisos) console.error(`Aviso: ${aviso}`);
   (codigo === 0 ? console.log : console.error)(salida);
   process.exitCode = codigo;
 }

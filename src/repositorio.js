@@ -11,6 +11,8 @@ export class RepositorioJSON {
   constructor(ruta) {
     if (!ruta) throw new ErrorPersistencia('Debe indicar la ruta del archivo de datos');
     this.ruta = ruta;
+    /** Mensajes para el usuario cuando hubo que recuperar el archivo. */
+    this.avisos = [];
   }
 
   leer() {
@@ -24,9 +26,30 @@ export class RepositorioJSON {
    */
   leerEstado() {
     if (!existsSync(this.ruta)) return { tareas: [], ultimoId: 0 };
-    const datos = JSON.parse(readFileSync(this.ruta, 'utf8'));
+    let datos;
+    try {
+      datos = JSON.parse(readFileSync(this.ruta, 'utf8'));
+    } catch (e) {
+      if (!(e instanceof SyntaxError)) throw e;
+      return this.recuperar('JSON inválido');
+    }
+    if (datos === null || typeof datos !== 'object' || !Array.isArray(datos.tareas)) {
+      return this.recuperar('falta el arreglo "tareas"');
+    }
     const mayor = datos.tareas.reduce((m, t) => Math.max(m, t.id), 0);
     return { tareas: datos.tareas, ultimoId: Math.max(datos.ultimoId ?? 0, mayor) };
+  }
+
+  /**
+   * Recuperación (DEF-02, DEF-03): el archivo dañado no se borra; se renombra
+   * a <archivo>.corrupto-<fecha> para que el usuario pueda revisarlo, y se
+   * continúa con una lista vacía.
+   */
+  recuperar(motivo) {
+    const respaldo = `${this.ruta}.corrupto-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    renameSync(this.ruta, respaldo);
+    this.avisos.push(`Archivo de datos corrupto (${motivo}). Se respaldó en ${respaldo} y se continúa con una lista vacía.`);
+    return { tareas: [], ultimoId: 0 };
   }
 
   guardar(tareas, ultimoId = tareas.reduce((m, t) => Math.max(m, t.id), 0)) {
