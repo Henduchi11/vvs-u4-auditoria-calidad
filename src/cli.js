@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ErrorTareas } from './errores.js';
+import { GestorTareas } from './gestor.js';
+import { RepositorioJSON } from './repositorio.js';
+
+export const CODIGOS_SALIDA = Object.freeze({
+  OK: 0,
+  VALIDACION: 1,
+  NO_ENCONTRADO: 2,
+  PERSISTENCIA: 3,
+});
+
+const AYUDA = `Uso: tareas <comando> [argumentos]
+
+Comandos:
+  agregar <título> [--descripcion <texto>] [--prioridad baja|media|alta]
+  listar [--estado pendiente|en_progreso|completada]
+  ver <id>
+  estado <id> <pendiente|en_progreso|completada>
+  eliminar <id>
+  ayuda
+
+Archivo de datos: variable TAREAS_ARCHIVO (por defecto ./data/tareas.json)`;
+
+/** Separa argumentos posicionales y opciones --clave valor. */
+export function separarArgumentos(args) {
+  const posicionales = [];
+  const opciones = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i].startsWith('--')) {
+      opciones[args[i].slice(2)] = args[i + 1];
+      i++;
+    } else {
+      posicionales.push(args[i]);
+    }
+  }
+  return { posicionales, opciones };
+}
+
+function formatear(t) {
+  return `#${t.id} [${t.estado}] (${t.prioridad}) ${t.titulo}`;
+}
+
+/**
+ * Ejecuta un comando y devuelve { codigo, salida } sin tocar process,
+ * para poder probarla directamente.
+ */
+export function ejecutar(args, { archivo, reloj } = {}) {
+  const gestor = new GestorTareas(new RepositorioJSON(archivo), reloj);
+  const [comando, ...resto] = args;
+  const { posicionales, opciones } = separarArgumentos(resto);
+  try {
+    switch (comando) {
+      case 'agregar': {
+        const t = gestor.crear({
+          titulo: posicionales.join(' '),
+          descripcion: opciones.descripcion,
+          prioridad: opciones.prioridad,
+        });
+        return { codigo: 0, salida: `Tarea creada: ${formatear(t)}` };
+      }
+      case 'listar': {
+        const tareas = gestor.listar({ estado: opciones.estado });
+        return { codigo: 0, salida: tareas.length ? tareas.map(formatear).join('\n') : 'No hay tareas.' };
+      }
+      case 'ver': {
+        const t = gestor.obtener(posicionales[0]);
+        return { codigo: 0, salida: JSON.stringify(t, null, 2) };
+      }
+      case 'estado': {
+        const t = gestor.actualizarEstado(posicionales[0], posicionales[1]);
+        return { codigo: 0, salida: `Estado actualizado: ${formatear(t)}` };
+      }
+      case 'eliminar': {
+        const id = gestor.eliminar(posicionales[0]);
+        return { codigo: 0, salida: `Tarea #${id} eliminada.` };
+      }
+      case undefined:
+      case 'ayuda':
+        return { codigo: 0, salida: AYUDA };
+      default:
+        return { codigo: 1, salida: `Comando desconocido: "${comando}"\n\n${AYUDA}` };
+    }
+  } catch (e) {
+    if (e instanceof ErrorTareas) {
+      return { codigo: CODIGOS_SALIDA[e.codigo], salida: `Error: ${e.message}` };
+    }
+    throw e;
+  }
+}
+
+// Punto de entrada solo cuando se ejecuta como programa (no al importarlo en pruebas).
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const archivo = resolve(process.env.TAREAS_ARCHIVO ?? 'data/tareas.json');
+  const { codigo, salida } = ejecutar(process.argv.slice(2), { archivo });
+  (codigo === 0 ? console.log : console.error)(salida);
+  process.exitCode = codigo;
+}

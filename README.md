@@ -1,7 +1,70 @@
-# Gestor de tareas — Auditoría de calidad (VVS · Unidad 4)
+# Gestor de tareas — Auditoría de calidad con ISO/IEC 25010 e ISO/IEC/IEEE 29119
 
-Proyecto de la asignatura Verificación y Validación de Software (Universidad Politécnica Salesiana, sede Cuenca).
+Proyecto de la Unidad 4 de **Verificación y Validación de Software** (Universidad Politécnica
+Salesiana, sede Cuenca). Se construye un gestor de tareas por línea de comandos en Node.js y se
+audita su calidad para decidir si está listo para entregarse.
 
-Autor: Henry Geovanny Duchi
+Autor: **Henry Geovanny Duchi**
 
-> En construcción: el README completo se agrega en la Fase B.
+## Requisitos
+
+- Node.js **22.12 o superior** (probado con 22.x y 24.x)
+- npm 10 o superior
+- Sin base de datos ni servicios externos: los datos se guardan en un archivo JSON.
+
+## Instalación y ejecución reproducible
+
+```bash
+git clone https://github.com/Henduchi11/vvs-u4-auditoria-calidad.git
+cd vvs-u4-auditoria-calidad
+npm ci                 # instala exactamente las versiones de package-lock.json
+npm test               # ejecuta todos los casos automatizados
+npm run coverage       # pruebas + cobertura (falla si baja de los umbrales de CA-05)
+```
+
+## Uso de la aplicación
+
+```bash
+npm start -- agregar "Preparar informe" --prioridad alta --descripcion "Unidad 4"
+npm start -- agregar "Revisar pruebas"
+npm start -- listar
+npm start -- listar --estado pendiente
+npm start -- estado 1 en_progreso
+npm start -- ver 1
+npm start -- eliminar 2
+```
+
+También se puede llamar directamente: `node src/cli.js listar`.
+
+El archivo de datos por defecto es `data/tareas.json`. Para usar otro:
+`TAREAS_ARCHIVO=/ruta/mis-tareas.json node src/cli.js listar`.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Operación correcta |
+| 1 | Entrada inválida o comando desconocido |
+| 2 | La tarea no existe |
+| 3 | Error de persistencia (no se pudo leer/escribir el archivo) |
+
+## Estructura
+
+```
+src/
+  errores.js       errores tipificados (VALIDACION, NO_ENCONTRADO, PERSISTENCIA)
+  validacion.js    reglas de entrada (título, descripción, prioridad, estado, id)
+  repositorio.js   lectura/escritura atómica del archivo JSON
+  gestor.js        reglas de negocio: crear, listar, obtener, actualizar estado, eliminar
+  cli.js           interfaz de línea de comandos y códigos de salida
+  index.js         exportaciones públicas
+tests/             casos de prueba automatizados (Vitest)
+docs/              matriz de calidad, criterios, plan, casos, ejecución, defectos, métricas, dictamen
+evidencias/        salidas reales de las ejecuciones
+.github/workflows/ integración continua
+```
+
+## Documentación de la auditoría
+
+| Documento | Contenido |
+|---|---|
+| [docs/01-contexto-y-matriz-calidad.md](docs/01-contexto-y-matriz-calidad.md) | Usuarios, funciones, riesgos, atributos ISO/IEC 25010 y matriz de trazabilidad |
+| [docs/02-criterios-aceptacion.md](docs/02-criterios-aceptacion.md) | Criterios de aceptación fijados antes de probar y regla de dictamen |
