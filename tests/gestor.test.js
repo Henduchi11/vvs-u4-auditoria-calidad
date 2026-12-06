@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { GestorTareas } from '../src/gestor.js';
+import { RepositorioJSON } from '../src/repositorio.js';
 import { crearEntorno, nuevoGestor } from './ayudas.js';
 
 let env;
@@ -26,6 +28,9 @@ describe('RF-01 Crear tarea', () => {
     expect(t2.prioridad).toBe('media');
     expect(t2.descripcion).toBe('');
     expect(t2.id).toBe(2);
+    // Sin reloj inyectado se usa la fecha actual del sistema.
+    const real = new GestorTareas(new RepositorioJSON(env.archivo)).crear({ titulo: 'Reloj real' });
+    expect(Date.parse(real.creadaEn)).toBeGreaterThan(Date.parse('2026-01-01'));
   });
 });
 

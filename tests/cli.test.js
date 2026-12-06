@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CODIGOS_SALIDA, ejecutar, separarArgumentos } from '../src/cli.js';
+import { CODIGOS_SALIDA, ejecutar, principal, separarArgumentos } from '../src/cli.js';
 import { crearEntorno, relojFijo } from './ayudas.js';
 
 let env;
@@ -10,7 +10,7 @@ afterEach(() => env.limpiar());
 
 /** Ejecuta la CLI como proceso real, igual que un usuario en la terminal. */
 function cli(...args) {
-  const r = spawnSync(process.execPath, ['src/cli.js', ...args], {
+  const r = spawnSync(process.execPath, ['bin/tareas.js', ...args], {
     encoding: 'utf8',
     env: { ...process.env, TAREAS_ARCHIVO: env.archivo },
   });
@@ -62,7 +62,39 @@ describe('CE-15 Extremo a extremo de la CLI', () => {
     expect(ejecutar(['listar'], opts)).toEqual({ codigo: 0, salida: 'No hay tareas.' });
     expect(ejecutar([], opts).salida).toMatch(/Uso: tareas/);
     expect(ejecutar(['eliminar', '5'], opts).codigo).toBe(2);
+    expect(ejecutar(['agregar', 'Leer', 'norma'], opts).salida).toBe('Tarea creada: #1 [pendiente] (media) Leer norma');
+    expect(ejecutar(['estado', '1', 'en_progreso'], opts).salida).toBe('Estado actualizado: #1 [en_progreso] (media) Leer norma');
+    expect(JSON.parse(ejecutar(['ver', '1'], opts).salida)).toMatchObject({ id: 1, estado: 'en_progreso' });
+    expect(ejecutar(['listar'], opts).salida).toBe('#1 [en_progreso] (media) Leer norma');
+    expect(ejecutar(['eliminar', '1'], opts)).toEqual({ codigo: 0, salida: 'Tarea #1 eliminada.' });
+    expect(ejecutar(['volar'], opts)).toMatchObject({ codigo: 1, salida: expect.stringMatching(/^Comando desconocido: "volar"/) });
     const roto = { archivo: env.archivo, reloj: () => { throw new Error('reloj no disponible'); } };
     expect(ejecutar(['agregar', 'x'], roto)).toEqual({ codigo: 4, salida: 'Error inesperado: reloj no disponible' });
+  });
+});
+
+describe('CE-15 / CR-13 Punto de entrada principal() en el mismo proceso', () => {
+  const consolaFalsa = () => {
+    const c = { out: [], err: [] };
+    c.log = (m) => c.out.push(m);
+    c.error = (m) => c.err.push(m);
+    return c;
+  };
+
+  it('CE-15 escribe en stdout con código 0 y en stderr con código distinto de 0', () => {
+    const c = consolaFalsa();
+    const envVar = { TAREAS_ARCHIVO: env.archivo };
+    expect(principal(['agregar', 'Tarea', 'uno'], { env: envVar, consola: c })).toBe(0);
+    expect(principal(['ver', '7'], { env: envVar, consola: c })).toBe(2);
+    expect(c.out).toEqual(['Tarea creada: #1 [pendiente] (media) Tarea uno']);
+    expect(c.err).toEqual(['Error: No existe una tarea con id 7']);
+  });
+
+  it('CR-13 muestra el aviso de recuperación antes del resultado', () => {
+    writeFileSync(env.archivo, 'xx');
+    const c = consolaFalsa();
+    expect(principal(['listar'], { env: { TAREAS_ARCHIVO: env.archivo }, consola: c })).toBe(0);
+    expect(c.err[0]).toMatch(/^Aviso: Archivo de datos corrupto \(JSON inválido\)/);
+    expect(c.out).toEqual(['No hay tareas.']);
   });
 });

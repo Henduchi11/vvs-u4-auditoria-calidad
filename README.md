@@ -34,10 +34,10 @@ npm start -- ver 1
 npm start -- eliminar 2
 ```
 
-También se puede llamar directamente: `node src/cli.js listar`.
+También se puede llamar directamente: `node bin/tareas.js listar`.
 
 El archivo de datos por defecto es `data/tareas.json`. Para usar otro:
-`TAREAS_ARCHIVO=/ruta/mis-tareas.json node src/cli.js listar`.
+`TAREAS_ARCHIVO=/ruta/mis-tareas.json node bin/tareas.js listar`.
 
 | Código de salida | Significado |
 |---|---|
@@ -55,8 +55,9 @@ src/
   validacion.js    reglas de entrada (título, descripción, prioridad, estado, id)
   repositorio.js   lectura/escritura atómica del archivo JSON
   gestor.js        reglas de negocio: crear, listar, obtener, actualizar estado, eliminar
-  cli.js           interfaz de línea de comandos y códigos de salida
+  cli.js           interfaz de línea de comandos, códigos de salida y principal()
   index.js         exportaciones públicas
+bin/tareas.js      ejecutable (3 líneas: llama a principal())
 tests/             casos de prueba automatizados (Vitest)
 docs/              matriz de calidad, criterios, plan, casos, ejecución, defectos, métricas, dictamen
 evidencias/        salidas reales de las ejecuciones

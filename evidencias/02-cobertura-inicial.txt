@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/henry/vvs-u4-auditoria-calidad
+      Coverage enabled with v8
+
+ ✓ tests/repositorio.test.js > RF-05 Persistencia > CP-06 los datos sobreviven a un reinicio (instancia nueva sobre el mismo archivo) 5ms
+ ✓ tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-12 si el archivo y la carpeta no existen, arranca vacío y los crea al guardar 1ms
+ ✓ tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-13 ante JSON corrupto no se cae, respalda el original, avisa y permite seguir 2ms
+ ✓ tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-14 ante JSON válido con estructura incorrecta se comporta igual que CR-13 2ms
+ ✓ tests/repositorio.test.js > RNF-02 Errores de persistencia > CN-16 si la ruta no se puede leer ni escribir lanza PERSISTENCIA con mensaje claro 1ms
+ ✓ tests/validacion.test.js > RNF-01 Validación de entradas > CN-07 rechaza títulos vacíos, solo espacios o que no son texto, sin guardar nada 4ms
+ ✓ tests/validacion.test.js > RNF-01 Validación de entradas > CL-08 aplica los límites de longitud de título (1–100) y descripción (≤ 500) 2ms
+ ✓ tests/gestor.test.js > RF-01 Crear tarea > CP-01 crea una tarea válida en estado pendiente con fechas y prioridad 4ms
+ ✓ tests/gestor.test.js > RF-02 Consultar > CP-02 lista todas las tareas y filtra por estado 4ms
+ ✓ tests/gestor.test.js > RF-02 Consultar > CP-03 obtiene una tarea por id numérico o texto numérico (entrada de la CLI) 1ms
+ ✓ tests/gestor.test.js > RF-03 Actualizar estado > CP-04 cambia el estado y registra actualizadaEn sin alterar creadaEn 1ms
+ ✓ tests/gestor.test.js > RF-03 Actualizar estado > CN-09 rechaza estados y prioridades inválidos sin modificar la tarea 4ms
+ ✓ tests/gestor.test.js > RF-04 Eliminar > CP-05 elimina solo la tarea indicada 1ms
+ ✓ tests/gestor.test.js > RF-04 Eliminar > CN-10 distingue id inexistente (NO_ENCONTRADO) de id mal formado (VALIDACION) 2ms
+ ✓ tests/gestor.test.js > RNF-04 Integridad > CL-11 no repite IDs después de eliminar y eliminar borra exactamente una tarea 5ms
+ ✓ tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CE-15 flujo completo con códigos de salida 0/1/2 y sin trazas de pila 410ms
+ ✓ tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CN-16 error de persistencia en la CLI: código 3 y mensaje sin traza 36ms
+ ✓ tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CE-15 la función ejecutar() es usable sin proceso y separa opciones 2ms
+
+ Test Files  4 passed (4)
+      Tests  18 passed (18)
+   Start at  19:28:56
+   Duration  664ms (tests 71%, worker 13%, import 8%, transform 7%)
+
+ % Coverage report from v8
+----------------|---------|----------|---------|---------|---------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+----------------|---------|----------|---------|---------|---------------------
+All files       |   90.47 |    81.01 |   90.32 |   90.15 |                     
+ cli.js         |   71.42 |    53.84 |      75 |    72.5 | 44,76-81,91,104-108 
+ gestor.js      |    97.5 |     90.9 |    90.9 |   96.87 | 15                  
+ repositorio.js |   96.55 |    85.71 |   85.71 |   96.15 | 61                  
+----------------|---------|----------|---------|---------|---------------------
+
+=============================== Coverage summary ===============================
+Statements   : 90.47% ( 133/147 )
+Branches     : 81.01% ( 64/79 )
+Functions    : 90.32% ( 28/31 )
+Lines        : 90.15% ( 119/132 )
+================================================================================

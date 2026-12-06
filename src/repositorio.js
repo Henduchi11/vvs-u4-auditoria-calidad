@@ -58,7 +58,7 @@ export class RepositorioJSON {
     return { tareas: [], ultimoId: 0 };
   }
 
-  guardar(tareas, ultimoId = tareas.reduce((m, t) => Math.max(m, t.id), 0)) {
+  guardar(tareas, ultimoId) {
     try {
       mkdirSync(dirname(this.ruta), { recursive: true });
       const tmp = `${this.ruta}.tmp`;

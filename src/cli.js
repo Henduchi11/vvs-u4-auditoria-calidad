@@ -1,6 +1,4 @@
-#!/usr/bin/env node
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { ErrorTareas } from './errores.js';
 import { GestorTareas } from './gestor.js';
 import { RepositorioJSON } from './repositorio.js';
@@ -99,11 +97,16 @@ function ejecutarComando(gestor, comando, posicionales, opciones) {
   }
 }
 
-// Punto de entrada solo cuando se ejecuta como programa (no al importarlo en pruebas).
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const archivo = resolve(process.env.TAREAS_ARCHIVO ?? 'data/tareas.json');
-  const { codigo, salida, avisos = [] } = ejecutar(process.argv.slice(2), { archivo });
-  for (const aviso of avisos) console.error(`Aviso: ${aviso}`);
-  (codigo === 0 ? console.log : console.error)(salida);
-  process.exitCode = codigo;
+/**
+ * Punto de entrada del programa: lee TAREAS_ARCHIVO, ejecuta y escribe en
+ * stdout/stderr. Devuelve el código de salida. Se separa de bin/tareas.js
+ * para poder probarlo en el mismo proceso (la cobertura v8 no mide procesos hijos).
+ */
+export function principal(argv, { env = process.env, consola = console } = {}) {
+  const archivo = resolve(env.TAREAS_ARCHIVO ?? 'data/tareas.json');
+  const { codigo, salida, avisos = [] } = ejecutar(argv, { archivo });
+  for (const aviso of avisos) consola.error(`Aviso: ${aviso}`);
+  if (codigo === 0) consola.log(salida);
+  else consola.error(salida);
+  return codigo;
 }
