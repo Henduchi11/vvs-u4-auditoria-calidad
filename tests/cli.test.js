@@ -62,5 +62,7 @@ describe('CE-15 Extremo a extremo de la CLI', () => {
     expect(ejecutar(['listar'], opts)).toEqual({ codigo: 0, salida: 'No hay tareas.' });
     expect(ejecutar([], opts).salida).toMatch(/Uso: tareas/);
     expect(ejecutar(['eliminar', '5'], opts).codigo).toBe(2);
+    const roto = { archivo: env.archivo, reloj: () => { throw new Error('reloj no disponible'); } };
+    expect(ejecutar(['agregar', 'x'], roto)).toEqual({ codigo: 4, salida: 'Error inesperado: reloj no disponible' });
   });
 });

@@ -10,6 +10,7 @@ export const CODIGOS_SALIDA = Object.freeze({
   VALIDACION: 1,
   NO_ENCONTRADO: 2,
   PERSISTENCIA: 3,
+  INESPERADO: 4,
 });
 
 const AYUDA = `Uso: tareas <comando> [argumentos]
@@ -93,7 +94,8 @@ function ejecutarComando(gestor, comando, posicionales, opciones) {
     if (e instanceof ErrorTareas) {
       return { codigo: CODIGOS_SALIDA[e.codigo], salida: `Error: ${e.message}` };
     }
-    throw e;
+    // Último recurso: nunca mostrar una traza de pila al usuario (RNF-02).
+    return { codigo: CODIGOS_SALIDA.INESPERADO, salida: `Error inesperado: ${e.message}` };
   }
 }
 

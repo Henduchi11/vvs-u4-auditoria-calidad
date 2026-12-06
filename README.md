@@ -45,6 +45,7 @@ El archivo de datos por defecto es `data/tareas.json`. Para usar otro:
 | 1 | Entrada inválida o comando desconocido |
 | 2 | La tarea no existe |
 | 3 | Error de persistencia (no se pudo leer/escribir el archivo) |
+| 4 | Error inesperado (se muestra el mensaje, nunca la traza de pila) |
 
 ## Estructura
 

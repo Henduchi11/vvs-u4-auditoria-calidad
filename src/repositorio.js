@@ -26,11 +26,17 @@ export class RepositorioJSON {
    */
   leerEstado() {
     if (!existsSync(this.ruta)) return { tareas: [], ultimoId: 0 };
+    let texto;
+    try {
+      texto = readFileSync(this.ruta, 'utf8');
+    } catch (e) {
+      // DEF-05: errores del sistema (EISDIR, EACCES...) se tipifican.
+      throw new ErrorPersistencia(`No se pudo leer ${this.ruta}: ${e.code ?? e.message}`);
+    }
     let datos;
     try {
-      datos = JSON.parse(readFileSync(this.ruta, 'utf8'));
-    } catch (e) {
-      if (!(e instanceof SyntaxError)) throw e;
+      datos = JSON.parse(texto);
+    } catch {
       return this.recuperar('JSON inválido');
     }
     if (datos === null || typeof datos !== 'object' || !Array.isArray(datos.tareas)) {
