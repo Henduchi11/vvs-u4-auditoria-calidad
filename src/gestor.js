@@ -18,10 +18,10 @@ export class GestorTareas {
   }
 
   crear({ titulo, descripcion, prioridad } = {}) {
-    const tareas = this.repo.leer();
+    const { tareas, ultimoId } = this.repo.leerEstado();
     const ahora = this.reloj().toISOString();
     const tarea = {
-      id: tareas.length + 1,
+      id: ultimoId + 1,
       titulo: validarTitulo(titulo),
       descripcion: validarDescripcion(descripcion),
       prioridad: validarPrioridad(prioridad),
@@ -30,7 +30,7 @@ export class GestorTareas {
       actualizadaEn: ahora,
     };
     tareas.push(tarea);
-    this.repo.guardar(tareas);
+    this.repo.guardar(tareas, tarea.id);
     return tarea;
   }
 
@@ -51,21 +51,21 @@ export class GestorTareas {
   actualizarEstado(id, estado) {
     const n = validarId(id);
     validarEstado(estado);
-    const tareas = this.repo.leer();
+    const { tareas, ultimoId } = this.repo.leerEstado();
     const tarea = tareas.find((t) => t.id === n);
     if (!tarea) throw new ErrorNoEncontrado(n);
     tarea.estado = estado;
     tarea.actualizadaEn = this.reloj().toISOString();
-    this.repo.guardar(tareas);
+    this.repo.guardar(tareas, ultimoId);
     return tarea;
   }
 
   eliminar(id) {
     const n = validarId(id);
-    const tareas = this.repo.leer();
+    const { tareas, ultimoId } = this.repo.leerEstado();
     const restantes = tareas.filter((t) => t.id !== n);
     if (restantes.length === tareas.length) throw new ErrorNoEncontrado(n);
-    this.repo.guardar(restantes);
+    this.repo.guardar(restantes, ultimoId);
     return n;
   }
 }

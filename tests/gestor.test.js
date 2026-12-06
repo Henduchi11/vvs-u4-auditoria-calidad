@@ -107,5 +107,8 @@ describe('RNF-04 Integridad', () => {
     expect(gestor.listar().map((t) => t.titulo)).toEqual(['Dos', 'Cuatro']);
     const enDisco = JSON.parse(readFileSync(env.archivo, 'utf8')).tareas;
     expect(enDisco.map((t) => t.titulo)).toEqual(['Dos', 'Cuatro']);
+    // Regresión DEF-01: eliminar la tarea con el ID más alto tampoco permite reutilizarlo.
+    gestor.eliminar(4);
+    expect(gestor.crear({ titulo: 'Cinco' }).id).toBe(5);
   });
 });
