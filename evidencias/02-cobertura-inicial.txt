@@ -23,7 +23,6 @@
 
  Test Files  4 passed (4)
       Tests  18 passed (18)
-   Start at  19:28:56
    Duration  664ms (tests 71%, worker 13%, import 8%, transform 7%)
 
  % Coverage report from v8

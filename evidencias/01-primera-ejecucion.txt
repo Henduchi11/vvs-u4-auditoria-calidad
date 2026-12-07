@@ -164,6 +164,5 @@ AssertionError: expected function to throw an error, but it didn't
 
  Test Files  4 failed (4)
       Tests  7 failed | 11 passed (18)
-   Start at  19:27:06
    Duration  672ms (tests 57%, transform 29%, import 13%, worker 2%)
 
