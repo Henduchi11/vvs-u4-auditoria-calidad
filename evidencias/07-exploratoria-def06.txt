@@ -1,0 +1,12 @@
+# Sesión exploratoria ES-01: archivo importado/editado a mano con una tarea sin id
+henry@lab:~/vvs-u4-auditoria-calidad$ printf '{"tareas": [{"titulo": "importada sin id"}]}' > data/tareas.json
+henry@lab:~/vvs-u4-auditoria-calidad$ node bin/tareas.js listar
+#undefined [undefined] (undefined) importada sin id
+henry@lab:~/vvs-u4-auditoria-calidad$ node bin/tareas.js agregar "Nueva"
+Tarea creada: #NaN [pendiente] (media) Nueva
+henry@lab:~/vvs-u4-auditoria-calidad$ grep -E '"(ultimoId|id)"' data/tareas.json
+  "ultimoId": null,
+      "id": null,
+henry@lab:~/vvs-u4-auditoria-calidad$ node bin/tareas.js estado 1 completada; echo "código de salida: $?"
+Error: No existe una tarea con id 1
+código de salida: 2

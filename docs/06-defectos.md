@@ -1,13 +1,28 @@
 # Registro de defectos
 
-Defectos encontrados en la **primera ejecución** (6 de diciembre de 2026, 09:20) de la suite
-automatizada. Evidencia: `evidencias/01-primera-ejecucion.txt` y `evidencias/01-cli-defectos-antes.txt`.
-Severidades según `docs/02-criterios-aceptacion.md`.
+Severidades según `docs/02-criterios-aceptacion.md`. DEF-01 a DEF-05 se detectaron en la **primera
+ejecución** de la suite automatizada (`evidencias/01-primera-ejecucion.txt`); DEF-06 en la sesión
+exploratoria ES-01 (`evidencias/07-exploratoria-def06.txt`).
 
-| ID | Caso que lo detecta | Descripción | Severidad | Estado |
-|---|---|---|---|---|
-| DEF-01 | CL-11 | El ID se calcula como `tareas.length + 1`. Tras eliminar una tarea, la siguiente repite un ID existente (3 tareas, se elimina la 1, la nueva recibe id 3). Después, `eliminar(3)` borra **dos** tareas. | Alta | Abierto |
-| DEF-02 | CR-13, CE-15 | Con un archivo JSON corrupto, `RepositorioJSON.leer()` lanza `SyntaxError`; todas las operaciones fallan y la CLI muestra una traza de pila con rutas internas. La aplicación queda inutilizable hasta editar el archivo a mano. | Crítica | Abierto |
-| DEF-03 | CR-14 | Con JSON válido pero sin el arreglo `tareas` (`[]`, `{}`, `null`), `leer()` devuelve `undefined` o lanza `TypeError`; `crear()` falla al hacer `push`. | Alta | Abierto |
-| DEF-04 | CN-07 | Se aceptan títulos formados solo por espacios (`"   "`) y los títulos no se recortan. Se guardan tareas "invisibles" en el listado. | Media | Abierto |
-| DEF-05 | CN-16 | Los errores de lectura del sistema de archivos (p. ej. `EISDIR`) no se convierten en `ErrorPersistencia`: la CLI termina con código 1 (como si fuera error de validación) y traza de pila en vez de código 3. | Media | Abierto |
+| ID | Detectado por | Descripción | Severidad | Causa raíz | Corrección (commit) | Re-ejecución | Estado |
+|---|---|---|---|---|---|---|---|
+| DEF-01 | CL-11 | El ID se calculaba como `tareas.length + 1`; tras eliminar una tarea, la siguiente repetía un ID existente y `eliminar(3)` borraba **dos** tareas. | Alta | ID derivado del tamaño de la lista en vez de un contador. | `fix: DEF-01 IDs irrepetibles con contador ultimoId persistido` | CL-11 aprobado (+ regresión al eliminar el ID más alto) | Cerrado |
+| DEF-02 | CR-13, CE-15 | Con JSON corrupto `leer()` lanzaba `SyntaxError`; todas las operaciones fallaban y la CLI mostraba la traza con rutas internas. | Crítica | `JSON.parse` sin manejo de error. | `fix: DEF-02 y DEF-03 recuperación…` | CR-13 y CE-15 aprobados | Cerrado |
+| DEF-03 | CR-14 | Con JSON válido sin arreglo `tareas` (`[]`, `{}`, `null`) `leer()` devolvía `undefined` y `crear()` fallaba. | Alta | No se validaba la estructura. | `fix: DEF-02 y DEF-03 recuperación…` | CR-14 aprobado | Cerrado |
+| DEF-04 | CN-07 | Se aceptaban títulos de solo espacios y no se recortaban. | Media | Se validaba la longitud sin `trim()`. | `fix: DEF-04 títulos con solo espacios…` | CN-07 aprobado | Cerrado |
+| DEF-05 | CN-16 | Errores de lectura del sistema (`EISDIR`) no se tipificaban: código de salida 1 y traza de pila en lugar de código 3. | Media | `readFileSync` fuera del `try` de persistencia. | `fix: DEF-05 errores de lectura tipificados…` | CN-16 aprobado | Cerrado |
+| DEF-06 | ES-01 (exploratoria) | Si el archivo contiene una tarea sin `id` numérico (edición manual o importación), la siguiente tarea creada recibe `id` `NaN`/`null` y no se puede consultar, actualizar ni eliminar. | Media | La validación de estructura comprueba el arreglo, no cada elemento. | Pendiente (mejora 1 del dictamen) | — | **Abierto** |
+
+Justificación de la severidad de DEF-06: solo ocurre si el archivo se edita fuera de la aplicación,
+no destruye datos existentes y se corrige editando el archivo; por eso es *Media* y no *Alta*. Aun así
+viola la integridad (M6) y se trata como condición del dictamen.
+
+## Resumen
+
+| Severidad | Encontrados | Cerrados | Abiertos |
+|---|---|---|---|
+| Crítica | 1 | 1 | **0** |
+| Alta | 2 | 2 | **0** |
+| Media | 3 | 2 | **1** (DEF-06) |
+| Baja | 0 | 0 | 0 |
+| **Total** | **6** | **5** | **1** |
