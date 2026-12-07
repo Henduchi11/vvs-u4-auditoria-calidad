@@ -70,3 +70,27 @@ evidencias/        salidas reales de las ejecuciones
 |---|---|
 | [docs/01-contexto-y-matriz-calidad.md](docs/01-contexto-y-matriz-calidad.md) | Usuarios, funciones, riesgos, atributos ISO/IEC 25010 y matriz de trazabilidad |
 | [docs/02-criterios-aceptacion.md](docs/02-criterios-aceptacion.md) | Criterios de aceptación fijados antes de probar y regla de dictamen |
+| [docs/03-plan-pruebas.md](docs/03-plan-pruebas.md) | Plan de pruebas (ISO/IEC/IEEE 29119-3): objetivo, alcance, ambiente, riesgos, responsables, criterios |
+| [docs/04-casos-prueba.md](docs/04-casos-prueba.md) | 16 casos (6 positivos, 6 negativos/límite, 3 de recuperación, 1 extremo a extremo) |
+| [docs/05-registro-ejecucion.md](docs/05-registro-ejecucion.md) | Primera ejecución, re-ejecuciones y sesión exploratoria |
+| [docs/06-defectos.md](docs/06-defectos.md) | DEF-01 a DEF-06 con severidad, causa, corrección y estado |
+| [docs/07-metricas.md](docs/07-metricas.md) | Indicadores, cobertura, mutación, limitaciones y riesgos residuales |
+| [docs/08-dictamen.md](docs/08-dictamen.md) | Dictamen y mejoras priorizadas |
+| [evidencias/](evidencias/) | Salidas reales de cada ejecución |
+
+## Resultados de la auditoría
+
+| Indicador | Primera ejecución | Final |
+|---|---|---|
+| Casos aprobados | 10/16 (62,5 %) | **16/16 (100 %)** |
+| Tasa de ejecución | 100 % | 100 % |
+| Defectos abiertos (crítica / alta / media / baja) | 1 / 2 / 2 / 0 | **0 / 0 / 1 / 0** |
+| Cobertura (sentencias / ramas) | 90,47 % / 81,01 % | **100 % / 96,1 %** |
+| Mutación (`npm run mutantes`) | — | **16/16 (100 %)** |
+
+**Dictamen: aceptable con condiciones** (ver [docs/08-dictamen.md](docs/08-dictamen.md)).
+
+## Trazabilidad
+
+Cada prueba de `tests/` empieza con el ID de su caso (`CP-01`, `CR-13`, …), así la salida de
+`npm test` se cruza directamente con `docs/04-casos-prueba.md` y con la matriz de calidad.

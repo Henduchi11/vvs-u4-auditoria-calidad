@@ -53,15 +53,16 @@ Modelo de calidad usado: **ISO/IEC 25010:2023** (modelo de calidad de producto).
 ## 5. Matriz de calidad y trazabilidad
 
 Necesidad → atributo → requisito → métrica/criterio → método de prueba → evidencia → decisión.
-Las columnas *Evidencia* y *Decisión* se completan después de ejecutar (Fases C–E).
+Las columnas *Evidencia* y *Decisión* se completaron después de la re-ejecución final (Fases C–E).
 
 | # | Necesidad (usuario) | Atributo ISO/IEC 25010 | Requisito | Métrica / criterio | Método de prueba | Evidencia | Decisión |
 |---|---|---|---|---|---|---|---|
-| M1 | Registrar tareas (U1) | Adecuación funcional · completitud | RF-01 | 100 % de operaciones CRUD con ≥ 1 caso aprobado | Caso positivo automatizado | pendiente | pendiente |
-| M2 | Ver pendientes por estado (U2) | Adecuación funcional · corrección | RF-02 | Filtro devuelve exactamente las tareas del estado | Caso positivo automatizado | pendiente | pendiente |
-| M3 | Avanzar el trabajo (U1) | Adecuación funcional · corrección | RF-03 | Estado y `actualizadaEn` cambian; estados inválidos rechazados | Positivo + negativo | pendiente | pendiente |
-| M4 | Quitar tareas (U1) | Adecuación funcional · completitud | RF-04 | La tarea desaparece y las demás no cambian | Caso positivo automatizado | pendiente | pendiente |
-| M5 | No perder el trabajo (U1, U2) | Fiabilidad · recuperabilidad | RF-05, RNF-03 | Datos idénticos tras reiniciar; ante archivo ausente/corrupto: 0 caídas y respaldo del original | Casos de recuperación | pendiente | pendiente |
-| M6 | Que cada operación afecte solo a su tarea (U2) | Seguridad · integridad | RNF-04 | 0 IDs repetidos tras crear/eliminar; sin archivos parciales | Caso de integridad / límite | pendiente | pendiente |
-| M7 | Saber qué hice mal (U1) | Capacidad de interacción · protección frente a errores | RNF-01, RNF-02 | 100 % de entradas inválidas rechazadas con código de error; 0 trazas de pila en la CLI | Negativos, límite y extremo a extremo | pendiente | pendiente |
-| M8 | Cambiar el código con confianza (U3) | Mantenibilidad · capacidad de ser probado | RNF-05 | Cobertura de líneas ≥ 90 % y ramas ≥ 85 %; CI en verde | Medición con Vitest + v8, GitHub Actions | pendiente | pendiente |
+| M1 | Registrar tareas (U1) | Adecuación funcional · completitud | RF-01 | 100 % de operaciones CRUD con ≥ 1 caso aprobado | Caso positivo automatizado | CP-01 aprobado; CN-07 y CL-08 aprobados tras DEF-04 | Cumple |
+| M2 | Ver pendientes por estado (U2) | Adecuación funcional · corrección | RF-02 | Filtro devuelve exactamente las tareas del estado | Caso positivo automatizado | CP-02, CP-03 y CN-10 aprobados | Cumple |
+| M3 | Avanzar el trabajo (U1) | Adecuación funcional · corrección | RF-03 | Estado y `actualizadaEn` cambian; estados inválidos rechazados | Positivo + negativo | CP-04 y CN-09 aprobados | Cumple |
+| M4 | Quitar tareas (U1) | Adecuación funcional · completitud | RF-04 | La tarea desaparece y las demás no cambian | Caso positivo automatizado | CP-05 aprobado; CL-11 aprobado tras DEF-01 | Cumple |
+| M5 | No perder el trabajo (U1, U2) | Fiabilidad · recuperabilidad | RF-05, RNF-03 | Datos idénticos tras reiniciar; ante archivo ausente/corrupto: 0 caídas y respaldo del original | Casos de recuperación | CP-06, CR-12 aprobados; CR-13, CR-14 tras DEF-02/03 | Cumple; riesgo residual RR2 |
+| M6 | Que cada operación afecte solo a su tarea (U2) | Seguridad · integridad | RNF-04 | 0 IDs repetidos tras crear/eliminar; sin archivos parciales | Caso de integridad / límite | CL-11 tras DEF-01; mutantes M07, M13, M14 muertos; DEF-06 abierto | **Cumple con condición** (DEF-06) |
+| M7 | Saber qué hice mal (U1) | Capacidad de interacción · protección frente a errores | RNF-01, RNF-02 | 100 % de entradas inválidas rechazadas con código de error; 0 trazas de pila en la CLI | Negativos, límite y extremo a extremo | CN-07…CN-10, CE-15, CN-16 aprobados tras DEF-04/05 | Cumple |
+| M8 | Cambiar el código con confianza (U3) | Mantenibilidad · capacidad de ser probado | RNF-05 | Cobertura de líneas ≥ 90 % y ramas ≥ 85 %; CI en verde | Medición con Vitest + v8, GitHub Actions | Líneas 100 %, ramas 96,1 %, mutación 16/16, CI verde | Cumple (tras INC-01) |
+
