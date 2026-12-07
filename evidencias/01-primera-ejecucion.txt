@@ -1,0 +1,168 @@
+
+ RUN  v5.1.2 /home/henry/vvs-u4-auditoria-calidad
+
+ ✓ tests/repositorio.test.js > RF-05 Persistencia > CP-06 los datos sobreviven a un reinicio (instancia nueva sobre el mismo archivo) 5ms
+ ✓ tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-12 si el archivo y la carpeta no existen, arranca vacío y los crea al guardar 1ms
+ × tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-13 ante JSON corrupto no se cae, respalda el original, avisa y permite seguir 6ms
+   → expected [Function] to not throw an error but 'SyntaxError: Expected \',\' or \'}\' …' was thrown
+ × tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-14 ante JSON válido con estructura incorrecta se comporta igual que CR-13 1ms
+   → expected undefined to deeply equal []
+ × tests/repositorio.test.js > RNF-02 Errores de persistencia > CN-16 si la ruta no se puede leer ni escribir lanza PERSISTENCIA con mensaje claro 3ms
+   → expected error to match asymmetric matcher
+ ✓ tests/gestor.test.js > RF-01 Crear tarea > CP-01 crea una tarea válida en estado pendiente con fechas y prioridad 4ms
+ ✓ tests/gestor.test.js > RF-02 Consultar > CP-02 lista todas las tareas y filtra por estado 2ms
+ ✓ tests/gestor.test.js > RF-02 Consultar > CP-03 obtiene una tarea por id numérico o texto numérico (entrada de la CLI) 1ms
+ ✓ tests/gestor.test.js > RF-03 Actualizar estado > CP-04 cambia el estado y registra actualizadaEn sin alterar creadaEn 1ms
+ ✓ tests/gestor.test.js > RF-03 Actualizar estado > CN-09 rechaza estados y prioridades inválidos sin modificar la tarea 2ms
+ ✓ tests/gestor.test.js > RF-04 Eliminar > CP-05 elimina solo la tarea indicada 1ms
+ ✓ tests/gestor.test.js > RF-04 Eliminar > CN-10 distingue id inexistente (NO_ENCONTRADO) de id mal formado (VALIDACION) 2ms
+ × tests/gestor.test.js > RNF-04 Integridad > CL-11 no repite IDs después de eliminar y eliminar borra exactamente una tarea 9ms
+   → expected 2 to be 3 // Object.is equality
+ × tests/validacion.test.js > RNF-01 Validación de entradas > CN-07 rechaza títulos vacíos, solo espacios o que no son texto, sin guardar nada 5ms
+   → expected function to throw an error, but it didn't
+ ✓ tests/validacion.test.js > RNF-01 Validación de entradas > CL-08 aplica los límites de longitud de título (1–100) y descripción (≤ 500) 2ms
+ × tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CE-15 flujo completo con códigos de salida 0/1/2 y sin trazas de pila 401ms
+   → expected 1 to be +0 // Object.is equality
+ × tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CN-16 error de persistencia en la CLI: código 3 y mensaje sin traza 37ms
+   → expected 1 to be 3 // Object.is equality
+ ✓ tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CE-15 la función ejecutar() es usable sin proceso y separa opciones 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CE-15 flujo completo con códigos de salida 0/1/2 y sin trazas de pila
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/cli.test.js:46:29
+     44|     writeFileSync(env.archivo, '{ esto no es json');
+     45|     const corrupto = cli('listar');
+     46|     expect(corrupto.codigo).toBe(0);
+       |                             ^
+     47|     expect(corrupto.err).toMatch(/Aviso: .*corrupto/i);
+     48|     expect(corrupto.todo).not.toMatch(SIN_TRAZA);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/cli.test.js > CE-15 Extremo a extremo de la CLI > CN-16 error de persistencia en la CLI: código 3 y mensaje sin traza
+AssertionError: expected 1 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ tests/cli.test.js:54:22
+     52|     mkdirSync(env.archivo);
+     53|     const r = cli('agregar', 'X');
+     54|     expect(r.codigo).toBe(CODIGOS_SALIDA.PERSISTENCIA);
+       |                      ^
+     55|     expect(r.err).toMatch(/^Error: /);
+     56|     expect(r.todo).not.toMatch(SIN_TRAZA);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/gestor.test.js > RNF-04 Integridad > CL-11 no repite IDs después de eliminar y eliminar borra exactamente una tarea
+AssertionError: expected 2 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ tests/gestor.test.js:103:31
+    101|     const nueva = gestor.crear({ titulo: 'Cuatro' });
+    102|     const ids = gestor.listar().map((t) => t.id);
+    103|     expect(new Set(ids).size).toBe(ids.length);
+       |                               ^
+    104|     expect(ids).not.toContain(1);
+    105|     expect(nueva.id).toBe(4);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-13 ante JSON corrupto no se cae, respalda el original, avisa y permite seguir
+AssertionError: expected [Function] to not throw an error but 'SyntaxError: Expected \',\' or \'}\' …' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"SyntaxError: Expected ',' or '}' after property value in JSON at position 43 (line 1 column 44)"
+
+ ❯ tests/repositorio.test.js:40:46
+     38|     const repo = new RepositorioJSON(env.archivo);
+     39|     let tareas;
+     40|     expect(() => (tareas = repo.leer())).not.toThrow();
+       |                                              ^
+     41|     expect(tareas).toEqual([]);
+     42|     const [respaldo] = respaldos(env.dir);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/repositorio.test.js > RNF-03 Recuperabilidad > CR-14 ante JSON válido con estructura incorrecta se comporta igual que CR-13
+AssertionError: expected undefined to deeply equal []
+
+- Expected:
+[]
+
++ Received:
+undefined
+
+ ❯ tests/repositorio.test.js:57:31
+     55|       const gestor = nuevoGestor(archivo);
+     56|       expect(() => gestor.listar()).not.toThrow();
+     57|       expect(gestor.listar()).toEqual([]);
+       |                               ^
+     58|       expect(gestor.crear({ titulo: 'Ok' }).id).toBe(1);
+     59|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/repositorio.test.js > RNF-02 Errores de persistencia > CN-16 si la ruta no se puede leer ni escribir lanza PERSISTENCIA con mensaje claro
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "codigo": "PERSISTENCIA",
++ Error {
++   "message": "EISDIR: illegal operation on a directory, read",
++   "errno": -21,
++   "code": "EISDIR",
++   "syscall": "read",
+  }
+
+ ❯ tests/repositorio.test.js:68:35
+     66|     mkdirSync(env.archivo); // un directorio ocupa el lugar del archivo
+     67|     const gestor = nuevoGestor(env.archivo);
+     68|     expect(() => gestor.listar()).toThrow(expect.objectContaining({ co…
+       |                                   ^
+     69|     expect(() => gestor.crear({ titulo: 'X' })).toThrow(expect.objectC…
+     70|     expect(() => new RepositorioJSON()).toThrow(expect.objectContainin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/validacion.test.js > RNF-01 Validación de entradas > CN-07 rechaza títulos vacíos, solo espacios o que no son texto, sin guardar nada
+AssertionError: expected function to throw an error, but it didn't
+ ❯ tests/validacion.test.js:14:52
+     12|     const gestor = nuevoGestor(env.archivo);
+     13|     for (const malo of ['', '   ', '\t\n', undefined, null, 42]) {
+     14|       expect(() => gestor.crear({ titulo: malo })).toThrow(expect.obje…
+       |                                                    ^
+     15|     }
+     16|     expect(() => gestor.crear()).toThrow(/título es obligatorio/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  7 failed | 11 passed (18)
+   Duration  672ms (tests 57%, transform 29%, import 13%, worker 2%)
+

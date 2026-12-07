@@ -1,0 +1,35 @@
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- agregar "Preparar informe U4" --prioridad alta
+Tarea creada: #1 [pendiente] (alta) Preparar informe U4
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- agregar "Revisar casos de prueba"
+Tarea creada: #2 [pendiente] (media) Revisar casos de prueba
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- agregar "Subir repositorio"
+Tarea creada: #3 [pendiente] (media) Subir repositorio
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- estado 1 en_progreso
+Estado actualizado: #1 [en_progreso] (alta) Preparar informe U4
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- eliminar 3
+Tarea #3 eliminada.
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- agregar "Grabar evidencias"   # recibe id 4, no repite el 3
+Tarea creada: #4 [pendiente] (media) Grabar evidencias
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- listar
+#1 [en_progreso] (alta) Preparar informe U4
+#2 [pendiente] (media) Revisar casos de prueba
+#4 [pendiente] (media) Grabar evidencias
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- listar --estado pendiente
+#2 [pendiente] (media) Revisar casos de prueba
+#4 [pendiente] (media) Grabar evidencias
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- agregar "   "; echo "código de salida: $?"
+Error: El título es obligatorio
+código de salida: 1
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- estado 2 hecho; echo "código de salida: $?"
+Error: Estado inválido: "hecho". Use: pendiente, en_progreso, completada
+código de salida: 1
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- ver 99; echo "código de salida: $?"
+Error: No existe una tarea con id 99
+código de salida: 2
+henry@lab:~/vvs-u4-auditoria-calidad$ printf '{"tareas": [ {"id": 1' > data/tareas.json    # archivo dañado
+henry@lab:~/vvs-u4-auditoria-calidad$ npm start --silent -- listar; echo "código de salida: $?"
+Aviso: Archivo de datos corrupto (JSON inválido). Se respaldó en data/tareas.json.corrupto-2026-12-07T00-30-28-157Z y se continúa con una lista vacía.
+No hay tareas.
+código de salida: 0
+henry@lab:~/vvs-u4-auditoria-calidad$ ls data/
+tareas.json.corrupto-2026-12-07T00-30-28-157Z

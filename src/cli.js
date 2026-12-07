@@ -1,6 +1,4 @@
-#!/usr/bin/env node
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { ErrorTareas } from './errores.js';
 import { GestorTareas } from './gestor.js';
 import { RepositorioJSON } from './repositorio.js';
@@ -10,6 +8,7 @@ export const CODIGOS_SALIDA = Object.freeze({
   VALIDACION: 1,
   NO_ENCONTRADO: 2,
   PERSISTENCIA: 3,
+  INESPERADO: 4,
 });
 
 const AYUDA = `Uso: tareas <comando> [argumentos]
@@ -48,9 +47,15 @@ function formatear(t) {
  * para poder probarla directamente.
  */
 export function ejecutar(args, { archivo, reloj } = {}) {
-  const gestor = new GestorTareas(new RepositorioJSON(archivo), reloj);
+  const repo = new RepositorioJSON(archivo);
+  const gestor = new GestorTareas(repo, reloj);
   const [comando, ...resto] = args;
   const { posicionales, opciones } = separarArgumentos(resto);
+  const resultado = ejecutarComando(gestor, comando, posicionales, opciones);
+  return repo.avisos.length ? { ...resultado, avisos: repo.avisos } : resultado;
+}
+
+function ejecutarComando(gestor, comando, posicionales, opciones) {
   try {
     switch (comando) {
       case 'agregar': {
@@ -87,14 +92,21 @@ export function ejecutar(args, { archivo, reloj } = {}) {
     if (e instanceof ErrorTareas) {
       return { codigo: CODIGOS_SALIDA[e.codigo], salida: `Error: ${e.message}` };
     }
-    throw e;
+    // Último recurso: nunca mostrar una traza de pila al usuario (RNF-02).
+    return { codigo: CODIGOS_SALIDA.INESPERADO, salida: `Error inesperado: ${e.message}` };
   }
 }
 
-// Punto de entrada solo cuando se ejecuta como programa (no al importarlo en pruebas).
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const archivo = resolve(process.env.TAREAS_ARCHIVO ?? 'data/tareas.json');
-  const { codigo, salida } = ejecutar(process.argv.slice(2), { archivo });
-  (codigo === 0 ? console.log : console.error)(salida);
-  process.exitCode = codigo;
+/**
+ * Punto de entrada del programa: lee TAREAS_ARCHIVO, ejecuta y escribe en
+ * stdout/stderr. Devuelve el código de salida. Se separa de bin/tareas.js
+ * para poder probarlo en el mismo proceso (la cobertura v8 no mide procesos hijos).
+ */
+export function principal(argv, { env = process.env, consola = console } = {}) {
+  const archivo = resolve(env.TAREAS_ARCHIVO ?? 'data/tareas.json');
+  const { codigo, salida, avisos = [] } = ejecutar(argv, { archivo });
+  for (const aviso of avisos) consola.error(`Aviso: ${aviso}`);
+  if (codigo === 0) consola.log(salida);
+  else consola.error(salida);
+  return codigo;
 }

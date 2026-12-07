@@ -1,0 +1,24 @@
+henry@lab:~/vvs-u4-auditoria-calidad$ node src/cli.js agregar "Preparar informe"
+Tarea creada: #1 [pendiente] (media) Preparar informe
+henry@lab:~/vvs-u4-auditoria-calidad$ printf '{"tareas": [ {"id": 1' > data/tareas.json    # archivo dañado (corte de energía)
+henry@lab:~/vvs-u4-auditoria-calidad$ node src/cli.js listar
+<anonymous_script>:1
+{"tareas": [ {"id": 1
+
+SyntaxError: Expected ',' or '}' after property value in JSON at position 21 (line 1 column 22)
+    at JSON.parse (<anonymous>)
+    at RepositorioJSON.leer (file:///home/henry/vvs-u4-auditoria-calidad/src/repositorio.js:18:24)
+    at GestorTareas.listar (file:///home/henry/vvs-u4-auditoria-calidad/src/gestor.js:38:30)
+    at ejecutar (file:///home/henry/vvs-u4-auditoria-calidad/src/cli.js:65:31)
+    at file:///home/henry/vvs-u4-auditoria-calidad/src/cli.js:97:30
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+henry@lab:~/vvs-u4-auditoria-calidad$ echo $?
+1
+henry@lab:~/vvs-u4-auditoria-calidad$ node src/cli.js agregar "   "      # título solo con espacios
+Tarea creada: #1 [pendiente] (media)    
+henry@lab:~/vvs-u4-auditoria-calidad$ node src/cli.js listar
+#1 [pendiente] (media)    

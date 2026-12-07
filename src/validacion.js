@@ -6,13 +6,15 @@ export const TITULO_MAX = 100;
 export const DESCRIPCION_MAX = 500;
 
 export function validarTitulo(titulo) {
-  if (typeof titulo !== 'string' || titulo.length === 0) {
+  // DEF-04: se recorta antes de validar; un título de solo espacios es vacío.
+  const limpio = typeof titulo === 'string' ? titulo.trim() : '';
+  if (limpio.length === 0) {
     throw new ErrorValidacion('El título es obligatorio');
   }
-  if (titulo.length > TITULO_MAX) {
+  if (limpio.length > TITULO_MAX) {
     throw new ErrorValidacion(`El título no puede superar ${TITULO_MAX} caracteres`);
   }
-  return titulo;
+  return limpio;
 }
 
 export function validarDescripcion(descripcion) {
